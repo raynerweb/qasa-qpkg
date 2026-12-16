@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <plugins>
-  <cachechk>202612160903</cachechk>
+  <cachechk>202612161154</cachechk>
   <item>
     <name>Qasa</name>
     <internalName>Qasa</internalName>
@@ -11,13 +11,13 @@
     <icon100>https://raynerweb.github.io/qasa-qpkg/Qasa_100.gif</icon100>
     <description>Service for the Qasa phone app: shows the family photos and videos kept on the NAS, at home or away. Reads the photos read-only, keeps its own index outside the photos folder and converts videos for phones with Intel Quick Sync. Requires Container Station 3. / Serviço do app Qasa: mostra no telefone as fotos e vídeos da família guardados no NAS, em casa ou fora.</description>
     <fwVersion>5.0.0</fwVersion>
-    <version>0.12.1</version>
+    <version>0.13.0</version>
     <platform>
       <platformID>TS-NASX86</platformID>
-      <location>https://github.com/raynerweb/qasa-qpkg/releases/download/qpkg-v0.12.1/Qasa_0.12.1_x86_64.qpkg</location>
+      <location>https://github.com/raynerweb/qasa-qpkg/releases/download/qpkg-v0.13.0/Qasa_0.13.0_x86_64.qpkg</location>
       <signature />
     </platform>
-    <publishedDate>2026-12-16 09:03:34</publishedDate>
+    <publishedDate>2026-12-16 11:54:55</publishedDate>
     <maintainer>raynerweb</maintainer>
     <developer>raynerweb</developer>
     <forumlink>https://github.com/raynerweb/qasa-qpkg</forumlink>
