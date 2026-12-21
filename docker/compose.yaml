@@ -1,0 +1,67 @@
+# Qasa em Docker puro (fora do QNAP): Linux, ou Windows/Mac com Docker Desktop.
+# Uso: copie .env.exemplo para .env, ajuste os caminhos e rode:  docker compose up -d
+# Com acesso de fora de casa pelo Tailscale:                     docker compose --profile tailscale up -d
+# Tudo o que muda de uma casa para outra fica no .env; este arquivo não precisa ser editado.
+name: qasa
+services:
+  qasa-server:
+    image: ${QASA_IMAGEM:-ghcr.io/raynerweb/qasa-server:0.18.0}
+    container_name: qasa-server
+    restart: unless-stopped
+    user: "${QASA_UID:-1000}:${QASA_GID:-1000}"
+    ports:
+      # Casa: o app e o assistente (http://<ip-deste-computador>:8090/setup/).
+      - "${QASA_PORTA:-8090}:8090"
+      # Só para um proxy seu neste mesmo computador (Caddy, nginx...): nunca abra esta porta no roteador.
+      - "127.0.0.1:${QASA_PORTA_INTERNET:-8092}:8092"
+    environment:
+      QASA_PLATAFORMA: docker
+      QASA_TZ: ${QASA_TZ:-UTC}
+      QASA_PUBLIC_PORT: "${QASA_PORTA:-8090}"
+      # Porta só para a internet (sem senha, só o código do QR). O Tailscale abaixo entrega nela.
+      QASA_INTERNET_PORT: "8092"
+      QASA_ENDERECO_FORA: ${QASA_ENDERECO_FORA:-}
+      QASA_VIDEO: ${QASA_VIDEO:-auto}
+      QASA_FOTOS_ESCRITA: ${QASA_FOTOS_ESCRITA:-nao}
+      QASA_GUESTS_ROOT: ${QASA_CONVIDADOS_DENTRO:-}
+      QASA_SCAN_MINUTES: "${QASA_SCAN_MINUTES:-15}"
+      QASA_INDEX_THREADS: "${QASA_INDEX_THREADS:-4}"
+    volumes:
+      - ${QASA_FOTOS}:/media/cameras:${QASA_FOTOS_MONTAGEM:-ro}
+      - ${QASA_DADOS}:/data
+    mem_limit: 1g
+    read_only: true
+    tmpfs:
+      - /tmp:exec,size=256m
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    pids_limit: 512
+
+  # Acesso de fora de casa (opcional): um aparelho "qasa" no SEU Tailscale, com HTTPS e certificado.
+  # Na 1ª vez é preciso uma chave de autenticação (TS_AUTHKEY no .env), criada no painel do Tailscale:
+  # Settings > Keys > Generate auth key. Ela só é usada uma vez (TS_AUTH_ONCE); depois o login fica guardado.
+  # Sem a chave, o container pede login por link mas desiste em 60 s e reinicia com um link novo.
+  # O endereço fica https://<QASA_TS_NOME>.<seu-tailnet>.ts.net : ponha em QASA_ENDERECO_FORA.
+  # Só aparelhos do seu Tailscale chegam. Para qualquer celular (sem o app do Tailscale), use o Funnel:
+  # QASA_TS_SERVE=tailscale-serve-funnel.json no .env (e libere o Funnel no painel do Tailscale; veja o guia).
+  tailscale:
+    image: tailscale/tailscale:stable
+    container_name: qasa-tailscale
+    profiles: [tailscale]
+    restart: unless-stopped
+    hostname: ${QASA_TS_NOME:-qasa}
+    environment:
+      TS_HOSTNAME: ${QASA_TS_NOME:-qasa}
+      TS_AUTHKEY: ${TS_AUTHKEY:-}
+      TS_AUTH_ONCE: "true"
+      TS_STATE_DIR: /var/lib/tailscale
+      TS_USERSPACE: "true"
+      TS_SERVE_CONFIG: /config/serve.json
+    volumes:
+      - qasa-tailscale:/var/lib/tailscale
+      - ./${QASA_TS_SERVE:-tailscale-serve.json}:/config/serve.json:ro
+    depends_on: [qasa-server]
+
+volumes:
+  qasa-tailscale:
