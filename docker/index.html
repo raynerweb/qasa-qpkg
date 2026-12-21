@@ -1,0 +1,260 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="referrer" content="no-referrer">
+<title>Qasa · Instalar em qualquer computador (Docker)</title>
+<meta name="description" content="Qasa: veja no telefone as fotos e vídeos da família guardados no seu computador. Como instalar o servidor gratuito com Docker.">
+<!--
+  Guia do Qasa em Docker puro (fora do QNAP), em português e inglês, com os termos de uso do servidor gratuito.
+  Fonte: qasa-server/qpkg/pagina-docker/ (copiar para qasa-qpkg/docker/, junto com os arquivos de qasa-server/docker/).
+  Mesmo visual da página inicial. Página estática: não carrega nada de fora.
+-->
+<style>
+:root { --bg:#f4f6f5; --card:#fff; --text:#1c2523; --muted:#5d6b67; --line:#dfe5e3; --brand:#1f7a6e; --note:#fff7dc; --note-line:#ecd98f;
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif; line-height:1.55; color:var(--text); background:var(--bg); }
+@media (prefers-color-scheme: dark) { :root { --bg:#111716; --card:#1a2220; --text:#e6ecea; --muted:#9aa8a4; --line:#2b3633; --brand:#3fae9e; --note:#2a2616; --note-line:#5a4f22; } }
+* { box-sizing:border-box; } body { margin:0; background:var(--bg); }
+main { max-width:760px; margin:0 auto; padding:24px 16px 48px; }
+.card { background:var(--card); border:1px solid var(--line); border-radius:16px; padding:22px 20px; margin-bottom:18px; }
+.brand { display:flex; align-items:center; gap:12px; margin-bottom:4px; }
+.brand svg { width:52px; height:52px; flex:none; } .brand strong { font-size:1.6rem; }
+.tagline { color:var(--muted); margin:2px 0 12px; }
+.aviso { background:var(--note); border:1px solid var(--note-line); border-radius:12px; padding:12px 14px; margin:14px 0; }
+h1 { font-size:1.35rem; margin:4px 0 6px; } h2 { font-size:1.08rem; margin:24px 0 6px; }
+p, li { margin:6px 0; } ul, ol { padding-left:22px; } .muted { color:var(--muted); font-size:.93rem; }
+nav a { color:var(--brand); margin-right:14px; } a { color:var(--brand); }
+code { background:var(--bg); border:1px solid var(--line); border-radius:6px; padding:1px 5px; font-size:.9em; overflow-wrap:anywhere; }
+pre { background:var(--bg); border:1px solid var(--line); border-radius:10px; padding:10px 12px; overflow-x:auto; font-size:.88em; }
+.botao { display:inline-block; background:var(--brand); color:#fff; text-decoration:none; padding:9px 16px; border-radius:10px; font-weight:600; margin:6px 0; }
+h3 { font-size:1rem; margin:18px 0 4px; }
+</style>
+<body>
+<main>
+  <div class="brand">
+    <svg viewBox="0 0 256 256" aria-hidden="true"><rect x="8" y="8" width="240" height="240" rx="52" fill="#1F7A6E"/><path d="M128 44 L216 116 L196 116 L196 206 L60 206 L60 116 L40 116 Z" fill="#fff"/><rect x="80" y="122" width="96" height="66" rx="8" fill="#1F7A6E"/><circle cx="152" cy="140" r="10" fill="#F4C542"/><path d="M84 184 L112 148 L132 170 L144 158 L172 184 Z" fill="#fff"/></svg>
+    <strong>Qasa</strong>
+  </div>
+  <nav><a href="#pt">Português</a><a href="#en">English</a><a href="../">Qasa no NAS QNAP</a><a href="../privacidade/">Privacidade / Privacy</a></nav>
+
+  <!-- ===================== PORTUGUÊS ===================== -->
+  <section class="card" id="pt" lang="pt-BR">
+    <h1>Qasa em qualquer computador (Docker)</h1>
+    <p class="tagline">As fotos e vídeos da família, guardados no seu computador, no telefone. Em casa ou fora, sem nuvem. Grátis.</p>
+
+    <div class="aviso">
+      <b>Servidor gratuito (freeware), projeto pessoal de raynerweb.</b> Funciona em Linux (Intel/AMD ou ARM, como o
+      Raspberry Pi 4/5) e em Windows ou Mac com o Docker Desktop. Leia os <a href="#termos">termos de uso</a> antes de instalar.
+      Tem um NAS QNAP? Use o <a href="../">pacote do NAS</a>.
+    </div>
+
+    <h2>Como funciona</h2>
+    <ul>
+      <li>O servidor do Qasa roda num container Docker no computador onde estão as fotos (uma pasta com uma subpasta por pessoa,
+        por exemplo <code>Fotos/Ana</code> e <code>Fotos/Bruno</code>).</li>
+      <li>Ele lê as fotos <b>somente leitura</b>, guarda o índice, as miniaturas e os vídeos convertidos numa pasta separada,
+        e tem um assistente no navegador para criar as contas da família e conectar os telefones por QR code.</li>
+      <li>Os apps do Qasa para iPhone e Android mostram as fotos em casa, pela rede local, e fora de casa, se você ligar o
+        Tailscale (opcional, explicado abaixo).</li>
+    </ul>
+
+    <h2>Requisitos</h2>
+    <ul>
+      <li>Um computador que fique ligado: Linux com Docker e Docker Compose, ou Windows/Mac com o
+        <a href="https://docs.docker.com/desktop/">Docker Desktop</a>. 2 GB de memória livres já bastam.</li>
+      <li>Espaço extra para os dados do Qasa: cerca de 5% do tamanho das fotos (miniaturas) mais os vídeos convertidos.</li>
+      <li>Linux: instale o Docker pelo <a href="https://docs.docker.com/engine/install/">guia oficial do Docker</a>.</li>
+    </ul>
+
+    <h2>Instalar</h2>
+    <ol>
+      <li>Crie uma pasta para o Qasa (ex.: <code>qasa</code>) e baixe nela os arquivos de configuração:
+        <pre>mkdir qasa &amp;&amp; cd qasa
+curl -fLO https://raynerweb.github.io/qasa-qpkg/docker/compose.yaml
+curl -fLO https://raynerweb.github.io/qasa-qpkg/docker/tailscale-serve.json
+curl -fLO https://raynerweb.github.io/qasa-qpkg/docker/tailscale-serve-funnel.json
+curl -fL -o .env https://raynerweb.github.io/qasa-qpkg/docker/env.exemplo</pre>
+        <span class="muted">No Windows, use o PowerShell (o <code>curl</code> já vem no Windows 10 e 11) ou baixe pelo navegador.</span></li>
+      <li>Abra o arquivo <code>.env</code> num editor de texto e ajuste:
+        <ul>
+          <li><code>QASA_FOTOS</code>: a pasta das fotos. Linux: <code>/srv/fotos</code>; Mac: <code>/Users/ana/Fotos</code>;
+            Windows: <code>C:/Users/Ana/Fotos</code> (com <code>/</code>).</li>
+          <li><code>QASA_DADOS</code>: uma pasta vazia para os dados do Qasa, <b>fora</b> da pasta de fotos. Crie-a antes
+            (ex.: <code>mkdir -p /srv/qasa/dados</code>), com o mesmo usuário dono das fotos.</li>
+          <li><code>QASA_TZ</code>: o seu fuso horário (ex.: <code>America/Sao_Paulo</code>, <code>Europe/Lisbon</code>).</li>
+          <li><code>QASA_UID</code> e <code>QASA_GID</code> (só Linux): o dono da pasta de fotos, que você vê com
+            <code>id -u</code> e <code>id -g</code>. A pasta de dados tem de ser desse mesmo usuário.</li>
+        </ul></li>
+      <li>Ligue o Qasa: <pre>docker compose up -d</pre></li>
+      <li>Veja o <b>código de instalação</b> que o servidor mostra (vale 24 horas e uma vez só):
+        <pre>docker logs qasa-server</pre></li>
+      <li>No navegador, abra <code>http://&lt;ip-deste-computador&gt;:8090/setup/</code> (no próprio computador:
+        <code>http://localhost:8090/setup/</code>), digite o código e crie o administrador. Depois, o assistente ajuda a
+        conferir as pastas, criar as contas da família e gerar o QR code de cada telefone.</li>
+    </ol>
+    <p class="muted">Esqueceu a senha do administrador? <code>docker exec qasa-server /opt/qasa-server/bin/qasa-server admin reset</code>,
+      abra o assistente e veja o código novo em <code>docker logs qasa-server</code>. Fotos e contas da família não mudam.</p>
+
+    <h3>Envio de fotos pelo app e lixeira (opcional)</h3>
+    <p>No começo o Qasa só lê as fotos. Para o app poder enviar fotos do telefone e mandar fotos para a lixeira, ponha no
+      <code>.env</code> <code>QASA_FOTOS_ESCRITA=sim</code> e <code>QASA_FOTOS_MONTAGEM=rw</code> e rode
+      <code>docker compose up -d</code>. Nada é apagado de vez: o que for excluído vai para a pasta oculta
+      <code>.qasa-lixeira</code>, dentro da pasta de fotos, de onde você pode tirar de volta.</p>
+
+    <h2>Fora de casa (opcional)</h2>
+    <p>Pela internet só se entra com o QR code de conexão, nunca com senha, e o assistente só abre em casa.</p>
+    <h3>Com o Tailscale (recomendado)</h3>
+    <ol>
+      <li>Crie uma conta gratuita no <a href="https://tailscale.com/">Tailscale</a>. No painel, em <b>DNS</b>, ligue
+        <b>MagicDNS</b> e <b>HTTPS Certificates</b>.</li>
+      <li>Em <b>Settings &gt; Keys</b>, gere uma <b>auth key</b> (sem "Reusable"), ponha no <code>.env</code> em
+        <code>TS_AUTHKEY=</code> e rode: <pre>docker compose --profile tailscale up -d</pre>
+        A chave só é usada nesse primeiro login: depois pode apagar a linha.</li>
+      <li>O endereço fica <code>https://qasa.&lt;seu-tailnet&gt;.ts.net</code> (aparece no painel do Tailscale, em Machines).
+        Ponha-o no <code>.env</code> em <code>QASA_ENDERECO_FORA=</code> e rode o mesmo comando de novo. Os QR codes novos
+        já levam esse endereço.</li>
+      <li>Os telefones precisam do app do Tailscale, entrando na mesma conta. Para qualquer telefone, sem o app do
+        Tailscale, ligue o <b>Funnel</b>: libere-o no painel (<b>Access controls</b>, atributo <code>funnel</code>) e ponha
+        <code>QASA_TS_SERVE=tailscale-serve-funnel.json</code> no <code>.env</code>. Assim o endereço fica aberto na
+        internet, mas só responde a quem tem o QR code.</li>
+    </ol>
+    <h3>Com um proxy seu</h3>
+    <p>Já tem um domínio e um proxy com HTTPS (Caddy, nginx, Traefik) neste computador? Aponte-o para
+      <code>http://127.0.0.1:8092</code>, a porta só para a internet, e ponha o endereço <code>https://</code> em
+      <code>QASA_ENDERECO_FORA</code>. Nunca abra a porta 8090 no roteador.</p>
+
+    <h2>Atualizar, copiar e desinstalar</h2>
+    <ul>
+      <li>Atualizar: <code>docker compose pull &amp;&amp; docker compose up -d</code> (com <code>--profile tailscale</code>, se usar).</li>
+      <li>Cópia de segurança: guarde a pasta de dados (<code>QASA_DADOS</code>). As fotos são suas e continuam onde estão.</li>
+      <li>Desinstalar: <code>docker compose down</code> e apague a pasta do Qasa e a pasta de dados. As fotos nunca são tocadas.</li>
+    </ul>
+
+    <h2 id="termos">Termos de uso do servidor gratuito</h2>
+    <ol>
+      <li>O servidor do Qasa é <b>gratuito</b> para uso pessoal e familiar, em quantos computadores quiser.</li>
+      <li>Ele é oferecido <b>"como está"</b>, sem garantia de qualquer tipo. O autor não responde por perda de dados, falhas
+        ou outros danos que venham do uso. Guarde sempre uma cópia das suas fotos noutro lugar.</li>
+      <li>É proibido vender o Qasa, cobrar pelo acesso a ele ou redistribuí-lo modificado. Para redistribuir sem modificação,
+        aponte para esta página.</li>
+      <li>As fotos e os dados ficam no seu computador. O Qasa não tem servidor na internet, não coleta dados e não mostra
+        anúncios (veja a <a href="../privacidade/">política de privacidade</a>). Você é responsável pelo que guarda e compartilha.</li>
+      <li>Estes termos podem mudar em versões novas. Usar uma versão nova é aceitar os termos dela.</li>
+    </ol>
+
+    <h2>Segurança e dúvidas</h2>
+    <p>Problema de segurança: escreva para <a href="mailto:raynerweb.apps@gmail.com">raynerweb.apps@gmail.com</a> e não abra
+      uma questão pública. Dúvidas e problemas: <a href="https://github.com/raynerweb/qasa-qpkg/issues">github.com/raynerweb/qasa-qpkg/issues</a>.</p>
+  </section>
+
+  <!-- ===================== ENGLISH ===================== -->
+  <section class="card" id="en" lang="en">
+    <h1>Qasa on any computer (Docker)</h1>
+    <p class="tagline">Your family's photos and videos, kept on your computer, on your phone. At home or away, no cloud. Free.</p>
+
+    <div class="aviso">
+      <b>Free server (freeware), a personal project by raynerweb.</b> Runs on Linux (Intel/AMD or ARM, such as the
+      Raspberry Pi 4/5) and on Windows or Mac with Docker Desktop. Read the <a href="#terms">terms of use</a> before installing.
+      Have a QNAP NAS? Use the <a href="../">NAS package</a>.
+    </div>
+
+    <h2>How it works</h2>
+    <ul>
+      <li>The Qasa server runs in a Docker container on the computer that holds the photos (one folder with a subfolder per
+        person, e.g. <code>Photos/Ana</code> and <code>Photos/Bruno</code>).</li>
+      <li>It reads the photos <b>read-only</b>, keeps its index, thumbnails and converted videos in a separate folder, and has a
+        browser setup assistant to create the family accounts and connect phones with a QR code.</li>
+      <li>The Qasa apps for iPhone and Android show the photos at home, over the local network, and away from home if you turn
+        on Tailscale (optional, explained below).</li>
+    </ul>
+
+    <h2>Requirements</h2>
+    <ul>
+      <li>A computer that stays on: Linux with Docker and Docker Compose, or Windows/Mac with
+        <a href="https://docs.docker.com/desktop/">Docker Desktop</a>. 2 GB of free memory is enough.</li>
+      <li>Extra space for Qasa's data: about 5% of the photos' size (thumbnails) plus the converted videos.</li>
+      <li>Linux: install Docker with the <a href="https://docs.docker.com/engine/install/">official Docker guide</a>.</li>
+    </ul>
+
+    <h2>Install</h2>
+    <ol>
+      <li>Create a folder for Qasa (e.g. <code>qasa</code>) and download the configuration files into it:
+        <pre>mkdir qasa &amp;&amp; cd qasa
+curl -fLO https://raynerweb.github.io/qasa-qpkg/docker/compose.yaml
+curl -fLO https://raynerweb.github.io/qasa-qpkg/docker/tailscale-serve.json
+curl -fLO https://raynerweb.github.io/qasa-qpkg/docker/tailscale-serve-funnel.json
+curl -fL -o .env https://raynerweb.github.io/qasa-qpkg/docker/env.exemplo</pre>
+        <span class="muted">On Windows, use PowerShell (<code>curl</code> ships with Windows 10 and 11) or download with the browser.</span></li>
+      <li>Open <code>.env</code> in a text editor and set:
+        <ul>
+          <li><code>QASA_FOTOS</code>: the photos folder. Linux: <code>/srv/photos</code>; Mac: <code>/Users/ana/Photos</code>;
+            Windows: <code>C:/Users/Ana/Photos</code> (with <code>/</code>).</li>
+          <li><code>QASA_DADOS</code>: an empty folder for Qasa's data, <b>outside</b> the photos folder. Create it first
+            (e.g. <code>mkdir -p /srv/qasa/data</code>), as the same user who owns the photos.</li>
+          <li><code>QASA_TZ</code>: your time zone (e.g. <code>America/New_York</code>, <code>Europe/Lisbon</code>).</li>
+          <li><code>QASA_UID</code> and <code>QASA_GID</code> (Linux only): the photos folder's owner, from <code>id -u</code> and
+            <code>id -g</code>. The data folder must belong to the same user.</li>
+        </ul></li>
+      <li>Start Qasa: <pre>docker compose up -d</pre></li>
+      <li>Read the <b>install code</b> the server prints (valid for 24 hours, once): <pre>docker logs qasa-server</pre></li>
+      <li>In a browser, open <code>http://&lt;this-computer's-ip&gt;:8090/setup/</code> (on the computer itself:
+        <code>http://localhost:8090/setup/</code>), type the code and create the administrator. The assistant then helps you check
+        the folders, create the family accounts and make each phone's QR code.</li>
+    </ol>
+    <p class="muted">Forgot the administrator password? <code>docker exec qasa-server /opt/qasa-server/bin/qasa-server admin reset</code>,
+      open the assistant and read the new code with <code>docker logs qasa-server</code>. Photos and family accounts don't change.</p>
+
+    <h3>Upload from the app and trash (optional)</h3>
+    <p>At first Qasa only reads the photos. To let the app upload photos from the phone and move photos to the trash, set
+      <code>QASA_FOTOS_ESCRITA=sim</code> and <code>QASA_FOTOS_MONTAGEM=rw</code> in <code>.env</code> and run
+      <code>docker compose up -d</code>. Nothing is deleted for good: deleted items go to the hidden <code>.qasa-lixeira</code>
+      folder inside the photos folder, where you can get them back.</p>
+
+    <h2>Away from home (optional)</h2>
+    <p>From the internet you can only connect with the QR code, never with a password, and the assistant only opens at home.</p>
+    <h3>With Tailscale (recommended)</h3>
+    <ol>
+      <li>Create a free <a href="https://tailscale.com/">Tailscale</a> account. In the admin console, under <b>DNS</b>, turn on
+        <b>MagicDNS</b> and <b>HTTPS Certificates</b>.</li>
+      <li>Under <b>Settings &gt; Keys</b>, generate an <b>auth key</b> (not "Reusable"), put it in <code>.env</code> as
+        <code>TS_AUTHKEY=</code> and run: <pre>docker compose --profile tailscale up -d</pre>
+        The key is only used for this first login: you can delete the line afterwards.</li>
+      <li>The address is <code>https://qasa.&lt;your-tailnet&gt;.ts.net</code> (shown in the Tailscale console, under Machines).
+        Put it in <code>.env</code> as <code>QASA_ENDERECO_FORA=</code> and run the same command again. New QR codes carry it.</li>
+      <li>Phones need the Tailscale app, signed in to the same account. For any phone, without the Tailscale app, turn on
+        <b>Funnel</b>: allow it in the console (<b>Access controls</b>, <code>funnel</code> attribute) and set
+        <code>QASA_TS_SERVE=tailscale-serve-funnel.json</code> in <code>.env</code>. The address is then open on the internet,
+        but only answers those who have the QR code.</li>
+    </ol>
+    <h3>With your own proxy</h3>
+    <p>Already have a domain and an HTTPS proxy (Caddy, nginx, Traefik) on this computer? Point it to
+      <code>http://127.0.0.1:8092</code>, the internet-only port, and put its <code>https://</code> address in
+      <code>QASA_ENDERECO_FORA</code>. Never open port 8090 on your router.</p>
+
+    <h2>Update, back up and uninstall</h2>
+    <ul>
+      <li>Update: <code>docker compose pull &amp;&amp; docker compose up -d</code> (add <code>--profile tailscale</code> if you use it).</li>
+      <li>Backup: keep a copy of the data folder (<code>QASA_DADOS</code>). The photos are yours and stay where they are.</li>
+      <li>Uninstall: <code>docker compose down</code> and delete the Qasa folder and the data folder. Photos are never touched.</li>
+    </ul>
+
+    <h2 id="terms">Terms of use of the free server</h2>
+    <ol>
+      <li>The Qasa server is <b>free</b> for personal and family use, on as many computers as you like.</li>
+      <li>It is provided <b>"as is"</b>, without warranty of any kind. The author is not liable for data loss, failures or other
+        damage arising from its use. Always keep a copy of your photos somewhere else.</li>
+      <li>You may not sell Qasa, charge for access to it or redistribute modified copies. To share it unmodified, link to this page.</li>
+      <li>Photos and data stay on your computer. Qasa has no internet server, collects no data and shows no ads (see the
+        <a href="../privacidade/">privacy policy</a>). You are responsible for what you store and share.</li>
+      <li>These terms may change in new versions. Using a new version means accepting its terms.</li>
+    </ol>
+
+    <h2>Security and questions</h2>
+    <p>Security issue: write to <a href="mailto:raynerweb.apps@gmail.com">raynerweb.apps@gmail.com</a> and don't open a public
+      issue. Questions and problems: <a href="https://github.com/raynerweb/qasa-qpkg/issues">github.com/raynerweb/qasa-qpkg/issues</a>.</p>
+  </section>
+</main>
+</body>
+</html>
