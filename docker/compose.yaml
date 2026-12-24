@@ -5,7 +5,7 @@
 name: qasa
 services:
   qasa-server:
-    image: ${QASA_IMAGEM:-ghcr.io/raynerweb/qasa-server:0.20.3}
+    image: ${QASA_IMAGEM:-ghcr.io/raynerweb/qasa-server:0.21.0}
     container_name: qasa-server
     restart: unless-stopped
     user: "${QASA_UID:-1000}:${QASA_GID:-1000}"
@@ -23,6 +23,7 @@ services:
       QASA_ENDERECO_FORA: ${QASA_ENDERECO_FORA:-}
       QASA_VIDEO: ${QASA_VIDEO:-auto}
       QASA_FOTOS_ESCRITA: ${QASA_FOTOS_ESCRITA:-nao}
+      # Convidados: uma subpasta da pasta de fotos (ex.: /media/cameras/Convidados). Fica fora das fotos da família.
       QASA_GUESTS_ROOT: ${QASA_CONVIDADOS_DENTRO:-}
       QASA_SCAN_MINUTES: "${QASA_SCAN_MINUTES:-15}"
       QASA_INDEX_THREADS: "${QASA_INDEX_THREADS:-4}"
