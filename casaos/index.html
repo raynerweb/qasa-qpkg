@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="referrer" content="no-referrer">
+<title>Qasa · Instalar no CasaOS e no ZimaOS</title>
+<meta name="description" content="Qasa: veja no telefone as fotos e vídeos da família guardados no CasaOS ou no ZimaOS. Como instalar pela loja do Qasa.">
+<!--
+  Guia do Qasa no CasaOS e no ZimaOS, em português e inglês.
+  Fonte: qasa-server/qpkg/pagina-casaos/ (copiar para qasa-qpkg/casaos/ com tools/casaos/montar-loja.sh).
+  Mesmo visual do guia do Docker. Página estática: não carrega nada de fora.
+-->
+<style>
+:root { --bg:#f4f6f5; --card:#fff; --text:#1c2523; --muted:#5d6b67; --line:#dfe5e3; --brand:#1f7a6e; --note:#fff7dc; --note-line:#ecd98f;
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif; line-height:1.55; color:var(--text); background:var(--bg); }
+@media (prefers-color-scheme: dark) { :root { --bg:#111716; --card:#1a2220; --text:#e6ecea; --muted:#9aa8a4; --line:#2b3633; --brand:#3fae9e; --note:#2a2616; --note-line:#5a4f22; } }
+* { box-sizing:border-box; } body { margin:0; background:var(--bg); }
+main { max-width:760px; margin:0 auto; padding:24px 16px 48px; }
+.card { background:var(--card); border:1px solid var(--line); border-radius:16px; padding:22px 20px; margin-bottom:18px; }
+.brand { display:flex; align-items:center; gap:12px; margin-bottom:4px; }
+.brand svg { width:52px; height:52px; flex:none; } .brand strong { font-size:1.6rem; }
+.tagline { color:var(--muted); margin:2px 0 12px; }
+.aviso { background:var(--note); border:1px solid var(--note-line); border-radius:12px; padding:12px 14px; margin:14px 0; }
+h1 { font-size:1.35rem; margin:4px 0 6px; } h2 { font-size:1.08rem; margin:24px 0 6px; }
+p, li { margin:6px 0; } ul, ol { padding-left:22px; } .muted { color:var(--muted); font-size:.93rem; }
+nav a { color:var(--brand); margin-right:14px; } a { color:var(--brand); }
+code { background:var(--bg); border:1px solid var(--line); border-radius:6px; padding:1px 5px; font-size:.9em; overflow-wrap:anywhere; }
+pre { background:var(--bg); border:1px solid var(--line); border-radius:10px; padding:10px 12px; overflow-x:auto; font-size:.88em; }
+.botao { display:inline-block; background:var(--brand); color:#fff; text-decoration:none; padding:9px 16px; border-radius:10px; font-weight:600; margin:6px 0; }
+h3 { font-size:1rem; margin:18px 0 4px; }
+</style>
+<body>
+<main>
+  <div class="brand">
+    <svg viewBox="0 0 256 256" aria-hidden="true"><rect x="8" y="8" width="240" height="240" rx="52" fill="#1F7A6E"/><path d="M128 44 L216 116 L196 116 L196 206 L60 206 L60 116 L40 116 Z" fill="#fff"/><rect x="80" y="122" width="96" height="66" rx="8" fill="#1F7A6E"/><circle cx="152" cy="140" r="10" fill="#F4C542"/><path d="M84 184 L112 148 L132 170 L144 158 L172 184 Z" fill="#fff"/></svg>
+    <strong>Qasa</strong>
+  </div>
+  <nav><a href="#pt">Português</a><a href="#en">English</a><a href="../">Qasa no NAS QNAP</a><a href="../docker/">Docker</a><a href="../privacidade/">Privacidade / Privacy</a></nav>
+
+  <section class="card" id="pt" lang="pt-BR">
+    <h1>Qasa no CasaOS e no ZimaOS</h1>
+    <p class="tagline">As fotos e vídeos da família, guardados no seu CasaOS, no telefone. Em casa ou fora, sem nuvem. Grátis.</p>
+
+    <div class="aviso">
+      <b>Servidor gratuito (freeware), projeto pessoal de raynerweb.</b> Funciona no CasaOS e no ZimaOS, em Intel/AMD ou ARM
+      (como o Raspberry Pi 4/5). Valem os mesmos <a href="../docker/#termos">termos de uso</a> do Qasa em Docker.
+      <br><b>Atenção:</b> no CasaOS o <b>envio de fotos pelo app e a lixeira vêm ligados</b>. Veja abaixo como deixar o Qasa só ler as fotos.
+    </div>
+
+    <h2>Antes de instalar</h2>
+    <ul>
+      <li>Ponha as fotos em <code>/DATA/Gallery/Qasa</code>, com uma pasta por pessoa (ex.: <code>/DATA/Gallery/Qasa/Ana</code>).
+        Pode usar o app <b>Arquivos</b> do CasaOS. Se a pasta não existir, o CasaOS cria vazia.</li>
+      <li>Os dados do Qasa (índice, miniaturas, contas) ficam em <code>/DATA/AppData/qasa</code>.</li>
+    </ul>
+
+    <h2>Instalar pela loja do Qasa (recomendado)</h2>
+    <ol>
+      <li>No CasaOS, abra a <b>App Store</b> e clique em <b>Mais aplicativos</b> (<i>More apps</i>), no canto de cima.</li>
+      <li>Cole o endereço da loja do Qasa e clique em <b>+</b>:
+        <pre>https://github.com/raynerweb/qasa-casaos-store/archive/refs/heads/main.zip</pre></li>
+      <li>Procure <b>Qasa</b> na loja (categoria Gallery) e clique em <b>Instalar</b>.</li>
+      <li>Abra o Qasa no painel do CasaOS. O assistente pede o <b>código de instalação</b> (vale 24 horas e uma vez só): no
+        painel, abra o menu do Qasa (três pontinhos) &gt; <b>Configurações</b> e clique no ícone <b>&gt;_</b> no alto da janela, aba <b>Registros</b> (<i>Logs</i>).</li>
+      <li>Digite o código e crie o administrador. Depois, o assistente ajuda a conferir as pastas, criar as contas da família e
+        gerar o QR code de cada telefone.</li>
+    </ol>
+    <p class="muted">As versões novas aparecem na loja sozinhas, como as dos outros apps.</p>
+
+    <h3>Sem adicionar a loja (Instalação personalizada)</h3>
+    <ol>
+      <li>Na <b>App Store</b>, clique em <b>Instalação personalizada</b> &gt; <b>Importar</b>.</li>
+      <li>Cole o conteúdo deste arquivo (abra no navegador e copie tudo; se ele baixar, abra o arquivo num editor de texto) e clique em <b>Enviar</b> e depois em <b>Instalar</b>:
+        <pre>https://raynerweb.github.io/qasa-qpkg/casaos/Apps/Qasa/docker-compose.yml</pre></li>
+    </ol>
+    <p class="muted">Assim o CasaOS não avisa das versões novas: repita a importação para atualizar.</p>
+
+    <h3>Só ler as fotos</h3>
+    <p>Prefere que o app não envie nem mande fotos para a lixeira? Nas configurações do Qasa no CasaOS, mude
+      <code>QASA_FOTOS_ESCRITA</code> para <code>nao</code> e salve. Mesmo ligado, nada é apagado de vez: o que for excluído vai
+      para a pasta oculta <code>.qasa-lixeira</code>, dentro das fotos, de onde dá para tirar de volta.</p>
+
+    <h2>Fora de casa</h2>
+    <p>O Tailscale já vem junto. Abra o assistente, etapa <b>Celulares</b>: o quadro <b>Acesso fora de casa</b> mostra um QR e
+      um link para entrar (ou criar a conta gratuita) no <a href="https://tailscale.com/">Tailscale</a>, e depois o link para
+      liberar o Funnel e o HTTPS. Pela internet só se entra com o QR code de conexão, nunca com senha. Para aceitar só aparelhos
+      do seu Tailscale, mude <code>QASA_TS_FUNNEL</code> para <code>nao</code>. Nunca abra a porta 8090 no roteador.</p>
+
+    <h2>Cópia, senha e desinstalar</h2>
+    <ul>
+      <li>Cópia de segurança: guarde a pasta <code>/DATA/AppData/qasa</code>. As fotos são suas e continuam onde estão.</li>
+      <li>Esqueceu a senha do administrador? No terminal do CasaOS (ou por ssh):
+        <code>sudo docker exec qasa-server /opt/qasa-server/bin/qasa-server admin reset</code>, abra o Qasa no painel (o assistente) e
+        depois veja o código novo nos Registros.</li>
+      <li>Desinstalar: no painel, três pontos do Qasa &gt; <b>Desinstalar</b>. As fotos nunca são tocadas. O CasaOS pode apagar junto <code>/DATA/AppData/qasa</code> (contas, QR codes
+        e o login do Tailscale): para manter, faça a cópia antes ou desmarque a opção de apagar os dados do app.</li>
+    </ul>
+
+    <h2>Segurança e dúvidas</h2>
+    <p>Problema de segurança: escreva para <a href="mailto:raynerweb.apps@gmail.com">raynerweb.apps@gmail.com</a> e não abra
+      uma questão pública. Dúvidas e problemas: <a href="https://github.com/raynerweb/qasa-qpkg/issues">github.com/raynerweb/qasa-qpkg/issues</a>.</p>
+  </section>
+
+  <!-- ===================== ENGLISH ===================== -->
+  <section class="card" id="en" lang="en">
+    <h1>Qasa on CasaOS and ZimaOS</h1>
+    <p class="tagline">Your family's photos and videos, kept on your CasaOS, on your phone. At home or away, no cloud. Free.</p>
+
+    <div class="aviso">
+      <b>Free server (freeware), a personal project by raynerweb.</b> Runs on CasaOS and ZimaOS, on Intel/AMD or ARM
+      (such as the Raspberry Pi 4/5). The same <a href="../docker/#terms">terms of use</a> as Qasa on Docker apply.
+      <br><b>Note:</b> on CasaOS, <b>upload from the app and the trash are on</b>. See below how to make Qasa only read the photos.
+    </div>
+
+    <h2>Before installing</h2>
+    <ul>
+      <li>Put the photos in <code>/DATA/Gallery/Qasa</code>, one folder per person (e.g. <code>/DATA/Gallery/Qasa/Ana</code>).
+        You can use the CasaOS <b>Files</b> app. If the folder does not exist, CasaOS creates it empty.</li>
+      <li>Qasa's data (index, thumbnails, accounts) lives in <code>/DATA/AppData/qasa</code>.</li>
+    </ul>
+
+    <h2>Install from the Qasa store (recommended)</h2>
+    <ol>
+      <li>In CasaOS, open the <b>App Store</b> and click <b>More apps</b>, in the top corner.</li>
+      <li>Paste the Qasa store address and click <b>+</b>:
+        <pre>https://github.com/raynerweb/qasa-casaos-store/archive/refs/heads/main.zip</pre></li>
+      <li>Search for <b>Qasa</b> (Gallery category) and click <b>Install</b>.</li>
+      <li>Open Qasa from the CasaOS dashboard. The assistant asks for the <b>install code</b> (valid for 24 hours, once): on the
+        dashboard, open Qasa's menu (three dots) &gt; <b>Settings</b> and click the <b>&gt;_</b> icon at the top of the window, <b>Logs</b> tab.</li>
+      <li>Type the code and create the administrator. Then the assistant helps you check the folders, create the family accounts
+        and make each phone's QR code.</li>
+    </ol>
+    <p class="muted">New versions show up in the store by themselves, like other apps.</p>
+
+    <h3>Without adding the store (Custom Install)</h3>
+    <ol>
+      <li>In the <b>App Store</b>, click <b>Custom Install</b> &gt; <b>Import</b>.</li>
+      <li>Paste the contents of this file (open it in the browser and copy everything; if it downloads, open the file in a text editor), click <b>Submit</b> and then <b>Install</b>:
+        <pre>https://raynerweb.github.io/qasa-qpkg/casaos/Apps/Qasa/docker-compose.yml</pre></li>
+    </ol>
+    <p class="muted">This way CasaOS does not tell you about new versions: import again to update.</p>
+
+    <h3>Only read the photos</h3>
+    <p>Rather the app did not upload or move photos to the trash? In Qasa's settings in CasaOS, change
+      <code>QASA_FOTOS_ESCRITA</code> to <code>nao</code> and save. Even when on, nothing is deleted for good: removed items go to
+      the hidden <code>.qasa-lixeira</code> folder, inside the photos, where you can take them back.</p>
+
+    <h2>Away from home</h2>
+    <p>Tailscale comes included. Open the assistant, <b>Phones</b> step: the <b>Access away from home</b> box shows a QR and a
+      link to sign in (or create the free account) at <a href="https://tailscale.com/">Tailscale</a>, then the link to turn on
+      Funnel and HTTPS. Over the internet, only the connection QR code gets in, never a password. To accept only devices on your
+      Tailscale, change <code>QASA_TS_FUNNEL</code> to <code>nao</code>. Never open port 8090 on the router.</p>
+
+    <h2>Backup, password and uninstall</h2>
+    <ul>
+      <li>Backup: keep the <code>/DATA/AppData/qasa</code> folder. The photos are yours and stay where they are.</li>
+      <li>Forgot the administrator password? In the CasaOS terminal (or over ssh):
+        <code>sudo docker exec qasa-server /opt/qasa-server/bin/qasa-server admin reset</code>, open Qasa from the dashboard (the
+        assistant) and then see the new code in the Logs.</li>
+      <li>Uninstall: on the dashboard, Qasa's three dots &gt; <b>Uninstall</b>. The photos are never touched. CasaOS may also delete <code>/DATA/AppData/qasa</code> (accounts, QR codes
+        and the Tailscale sign-in): to keep it, back it up first or untick the option to delete the app data.</li>
+    </ul>
+
+    <h2>Security and questions</h2>
+    <p>Security issue: write to <a href="mailto:raynerweb.apps@gmail.com">raynerweb.apps@gmail.com</a> and do not open a
+      public issue. Questions and problems: <a href="https://github.com/raynerweb/qasa-qpkg/issues">github.com/raynerweb/qasa-qpkg/issues</a>.</p>
+  </section>
+</main>
+</body>
+</html>

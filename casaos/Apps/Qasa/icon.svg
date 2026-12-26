@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Ícone do Qasa no QTS: casa com uma foto (montanha e sol). O build.sh gera os GIFs
+     Qasa.gif (64), Qasa_gray.gif (64) e Qasa_80.gif (80) a partir deste SVG. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <rect x="8" y="8" width="240" height="240" rx="52" fill="#1F7A6E"/>
+  <path d="M128 44 L216 116 L196 116 L196 206 L60 206 L60 116 L40 116 Z" fill="#FFFFFF"/>
+  <rect x="80" y="122" width="96" height="66" rx="8" fill="#1F7A6E"/>
+  <circle cx="152" cy="140" r="10" fill="#F4C542"/>
+  <path d="M84 184 L112 148 L132 170 L144 158 L172 184 Z" fill="#FFFFFF"/>
+</svg>

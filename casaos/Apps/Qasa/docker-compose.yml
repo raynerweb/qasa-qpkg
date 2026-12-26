@@ -1,0 +1,162 @@
+# ARQUIVO GERADO por tools/casaos/gerar-compose.py a partir de tools/casaos/compose.modelo.yml.
+# Não edite aqui: mude o modelo (ou docker/tailscale-entrada.sh) e rode o gerador.
+# Qasa no CasaOS (e no ZimaOS).
+#
+# Fotos: /DATA/Gallery/Qasa, com uma pasta por pessoa (ex.: /DATA/Gallery/Qasa/Ana). O app envia fotos
+# e manda para a lixeira (.qasa-lixeira); para só ler, mude QASA_FOTOS_ESCRITA para nao.
+# Dados do Qasa (índice, miniaturas, contas): /DATA/AppData/qasa.
+# Fora de casa: o Tailscale abaixo; o login é pelo assistente do Qasa, etapa Celulares.
+name: qasa
+services:
+  qasa-server:
+    image: ghcr.io/raynerweb/qasa-server:0.22.0
+    container_name: qasa-server
+    restart: unless-stopped
+    user: "$PUID:$PGID"
+    # O Tailscale sobe antes: ele também acerta o dono da pasta de dados (ver o script abaixo).
+    depends_on: [tailscale]
+    ports:
+      # Casa: o app e o assistente (http://<ip-do-casaos>:8090/setup/).
+      - target: 8090
+        published: "8090"
+        protocol: tcp
+    environment:
+      QASA_PLATAFORMA: docker
+      # Só muda os textos do assistente para o CasaOS (sem .env nem terminal).
+      QASA_INSTALACAO: casaos
+      QASA_TZ: $TZ
+      QASA_PUBLIC_PORT: "8090"
+      # Porta só para a internet (sem senha, só o código do QR). Só o Tailscale abaixo chega nela.
+      QASA_INTERNET_PORT: "8092"
+      QASA_VIDEO: auto
+      # Envio e lixeira pelo app ligados (pedido do Rayner, 26/12). "nao" = o Qasa só lê as fotos.
+      QASA_FOTOS_ESCRITA: sim
+      # Convidados: a subpasta Convidados das fotos, se existir. Fica fora das fotos da família.
+      QASA_GUESTS_ROOT: /media/cameras/Convidados
+      QASA_TS_SOCKET: /var/run/tailscale/tailscaled.sock
+      QASA_TS_FUNNEL: sim
+      QASA_SCAN_MINUTES: "15"
+      QASA_INDEX_THREADS: "4"
+    volumes:
+      - type: bind
+        source: /DATA/Gallery/Qasa
+        target: /media/cameras
+      - type: bind
+        source: /DATA/AppData/qasa/dados
+        target: /data
+      # Só o arquivo de controle do Tailscale. Pasta comum: o CasaOS não aceita volumes com nome.
+      - type: bind
+        source: /DATA/AppData/qasa/tailscale-sock
+        target: /var/run/tailscale
+    # Limite de memória do jeito que o CasaOS entende (é o controle "Memória" nas configurações do app).
+    # mem_limit não serve: o CasaOS põe o deploy junto e o compose recusa os dois.
+    deploy:
+      resources:
+        limits:
+          memory: 1G
+          pids: 512
+    read_only: true
+    tmpfs:
+      - /tmp:exec,size=256m
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    x-casaos:
+      envs:
+        - container: QASA_FOTOS_ESCRITA
+          description:
+            en_US: '"sim" (default) lets the app upload photos and move them to the trash; "nao" only reads the photos.'
+            pt_BR: '"sim" (padrão) deixa o app enviar fotos e mandar para a lixeira; "nao" só lê as fotos.'
+        - container: QASA_TS_FUNNEL
+          description:
+            en_US: '"sim": any phone reaches Qasa over the internet. "nao": only devices on your Tailscale.'
+            pt_BR: '"sim": qualquer celular chega ao Qasa pela internet. "nao": só aparelhos do seu Tailscale.'
+      ports:
+        - container: "8090"
+          description:
+            en_US: App and assistant (/setup/)
+            pt_BR: App e assistente (/setup/)
+      volumes:
+        - container: /media/cameras
+          description:
+            en_US: Photos, one folder per person. Qasa never deletes them; the trash is the .qasa-lixeira folder.
+            pt_BR: Fotos, uma pasta por pessoa. O Qasa nunca apaga; a lixeira é a pasta .qasa-lixeira.
+        - container: /data
+          description:
+            en_US: Qasa's data (index, thumbnails, accounts). Keep a backup.
+            pt_BR: Dados do Qasa (índice, miniaturas, contas). Faça cópia de segurança.
+
+  # Acesso de fora de casa: um aparelho "qasa" no SEU Tailscale, com HTTPS e certificado.
+  # Roda só o tailscaled; o login e o Funnel são feitos pelo assistente (etapa Celulares).
+  tailscale:
+    image: tailscale/tailscale:stable
+    container_name: qasa-tailscale
+    restart: unless-stopped
+    hostname: qasa
+    environment:
+      TS_HOSTNAME: qasa
+      QASA_UID: $PUID
+      QASA_GID: $PGID
+    volumes:
+      - type: bind
+        source: /DATA/AppData/qasa/tailscale
+        target: /var/lib/tailscale
+      # Só para acertar o dono da pasta de dados do Qasa (o CasaOS a cria como root).
+      - type: bind
+        source: /DATA/AppData/qasa/dados
+        target: /qasa-dados
+      # Só para acertar o dono das PASTAS de fotos (não dos arquivos), para o Qasa poder gravar.
+      - type: bind
+        source: /DATA/Gallery/Qasa
+        target: /qasa-fotos
+      # Só o arquivo de controle do Tailscale. Pasta comum: o CasaOS não aceita volumes com nome.
+      - type: bind
+        source: /DATA/AppData/qasa/tailscale-sock
+        target: /var/run/tailscale
+    # O mesmo script de docker/tailscale-entrada.sh, em base64 (ver tools/casaos/gerar-compose.py):
+    # o CasaOS só leva este arquivo e estragaria as variáveis do script escrito por extenso.
+    entrypoint: ["/bin/sh", "-c", "echo IyEvYmluL3NoCiMgUG9udG8gZGUgZW50cmFkYSBkbyBjb250w6ppbmVyIGRvIFRhaWxzY2FsZSBkbyBjb21wb3NlICgwLjIyLjApLgojCiMgUm9kYSBzw7MgbyB0YWlsc2NhbGVkIChzZW0gbyAiY29udGFpbmVyYm9vdCIgZGEgaW1hZ2VtLCBxdWUgZGVzaXN0aWEgZG8gbG9naW4gcG9yIGxpbmsgZW0gNjAgcykuCiMgTyBsb2dpbiwgYSBhcHJvdmHDp8OjbyBkbyBGdW5uZWwgZSBvIGVuY2FtaW5oYW1lbnRvIGRvIEhUVFBTIHBhcmEgbyBRYXNhIHPDo28gZmVpdG9zIHBlbG8gYXNzaXN0ZW50ZQojIGRvIFFhc2EgKGV0YXBhIENlbHVsYXJlcyksIHF1ZSBjb252ZXJzYSBjb20gbyB0YWlsc2NhbGVkIHBlbG8gYXJxdWl2byBkZSBjb250cm9sZSBjb21wYXJ0aWxoYWRvLgpzZXQgLWV1CgpTT0NLPS92YXIvcnVuL3RhaWxzY2FsZS90YWlsc2NhbGVkLnNvY2sKUVVFTT0iJHtRQVNBX1VJRDotMTAwMH0iCgojIE8gdGFpbHNjYWxlZCBzw7MgYWNlaXRhIG11ZGFuw6dhcyBkbyByb290IG91IGRvICJvcGVyYWRvciIuIE8gUWFzYSByb2RhIGNvbSBvIHVzdcOhcmlvIFFBU0FfVUlELAojIGVudMOjbyBjcmlhbW9zIGFxdWkgdW0gdXN1w6FyaW8gY29tIG8gbWVzbW8gbsO6bWVybyBwYXJhIHZpcmFyIG8gb3BlcmFkb3IuCmlmICEgZ3JlcCAtcSAiXlteOl0qOlteOl0qOiRRVUVNOiIgL2V0Yy9wYXNzd2Q7IHRoZW4KICBhZGR1c2VyIC1EIC1IIC11ICIkUVVFTSIgcWFzYQpmaQpPUEVSQURPUj0kKGdyZXAgIl5bXjpdKjpbXjpdKjokUVVFTToiIC9ldGMvcGFzc3dkIHwgY3V0IC1kOiAtZjEpCgojIENhc2FPUzogYSBwYXN0YSBkZSBkYWRvcyBkbyBRYXNhIMOpIGNyaWFkYSBwZWxvIENhc2FPUyBjb21vIHJvb3QuIEVzdGUgY29udMOqaW5lciByb2RhIGNvbW8gcm9vdCwKIyBlbnTDo28gcMO1ZSBvIGRvbm8gY2VydG8gKG8gdXN1w6FyaW8gZG8gUWFzYSkuIE5vIERvY2tlciBwdXJvIGVzdGEgcGFzdGEgbsOjbyBlc3TDoSBtb250YWRhIGFxdWkuCmlmIFsgLWQgL3Fhc2EtZGFkb3MgXTsgdGhlbgogICMgInx8IGVjaG8iOiBzZSBvIGRpc2NvIG7Do28gYWNlaXRhciBjaG93biwgbyBUYWlsc2NhbGUgY29udGludWEgKG8gUWFzYSBhdmlzYSBubyByZWdpc3RybyBzZSBuw6NvIGNvbnNlZ3VpciBncmF2YXIpLgogIGNob3duICIkUVVFTToke1FBU0FfR0lEOi0kUVVFTX0iIC9xYXNhLWRhZG9zIHx8IGVjaG8gImF2aXNvOiBuw6NvIGNvbnNlZ3VpIG11ZGFyIG8gZG9ubyBkZSAvcWFzYS1kYWRvcyIKZmkKIyBDYXNhT1M6IGEgcGFzdGEgZGUgZm90b3MgdGFtYsOpbSBuYXNjZSBkbyByb290IChlIGFzIHF1ZSBhIHBlc3NvYSBjcmlhIHBlbG8gYXBwIEFycXVpdm9zIHRhbWLDqW0pLiBQYXJhIG8gZW52aW8KIyBlIGEgbGl4ZWlyYSwgbyBRYXNhIHByZWNpc2EgZ3JhdmFyIG5hcyBQQVNUQVMgKGNyaWFyIGFycXVpdm9zLCBtb3ZlciBwYXJhIC5xYXNhLWxpeGVpcmEpLiBTw7MgYXMgcGFzdGFzIHF1ZQojIHPDo28gZG8gcm9vdCBtdWRhbSBkZSBkb25vOyBvcyBhcnF1aXZvcywgbnVuY2EuICItaCI6IHVtIGxpbmsgbnVuY2EgbGV2YSBvIGNob3duIHBhcmEgZm9yYSBkYXMgZm90b3MuCmFjZXJ0YXJfcGFzdGFzX2RlX2ZvdG9zKCkgewogIFsgLWQgL3Fhc2EtZm90b3MgXSB8fCByZXR1cm4gMAogIGZpbmQgL3Fhc2EtZm90b3MgLXR5cGUgZCAtdXNlciAwIC1leGVjIGNob3duIC1oICIkUVVFTToke1FBU0FfR0lEOi0kUVVFTX0iIHt9ICsgfHwgZWNobyAiYXZpc286IG7Do28gY29uc2VndWkgbXVkYXIgbyBkb25vIGRhcyBwYXN0YXMgZGUgZm90b3MiCn0KCiMgVW0gYXJxdWl2byBkZSBjb250cm9sZSBxdWUgc29icm91IGRhIMO6bHRpbWEgdmV6IGVuZ2FuYXJpYSBhIGVzcGVyYSBhYmFpeG86IGFwYWdhIGFudGVzLgpybSAtZiAiJFNPQ0siCnRhaWxzY2FsZWQgLS10dW49dXNlcnNwYWNlLW5ldHdvcmtpbmcgLS1zdGF0ZWRpcj0vdmFyL2xpYi90YWlsc2NhbGUgLS1zb2NrZXQ9IiRTT0NLIiAmClBJRD0kIQojIEVtIHNlZ3VuZG8gcGxhbm86IG51bWEgYmlibGlvdGVjYSBncmFuZGUgYSB2YXJyZWR1cmEgZGVtb3JhLCBlIG8gVGFpbHNjYWxlIG7Do28gcHJlY2lzYSBlc3BlcmFyIHBvciBlbGEuCmFjZXJ0YXJfcGFzdGFzX2RlX2ZvdG9zICYKCiMgRXNwZXJhIG8gdGFpbHNjYWxlZCByZXNwb25kZXIgZSBzYWlyIGRvIGVzdGFkbyBpbmljaWFsIChhdMOpIDMwIHMpLgppPTAKd2hpbGUgWyAiJGkiIC1sdCAzMCBdOyBkbwogIEVTVEFETz0kKHRhaWxzY2FsZSAtLXNvY2tldD0iJFNPQ0siIHN0YXR1cyAtLWpzb24gMj4vZGV2L251bGwgfCBncmVwIC1vICciQmFja2VuZFN0YXRlIjogIltBLVphLXpdKiInIHx8IHRydWUpCiAgWyAtbiAiJEVTVEFETyIgXSAmJiBbICIkRVNUQURPIiAhPSAnIkJhY2tlbmRTdGF0ZSI6ICJOb1N0YXRlIicgXSAmJiBicmVhawogIHNsZWVwIDE7IGk9JCgoaSArIDEpKQpkb25lCgp0YWlsc2NhbGUgLS1zb2NrZXQ9IiRTT0NLIiBzZXQgLS1vcGVyYXRvcj0iJE9QRVJBRE9SIiAtLWhvc3RuYW1lPSIke1RTX0hPU1ROQU1FOi1xYXNhfSIgfHwgdHJ1ZQoKIyBKZWl0byBhbnRpZ28gKG9wY2lvbmFsKTogY2hhdmUgZGUgYXV0ZW50aWNhw6fDo28gbm8gLmVudi4gU8OzIMOpIHVzYWRhIHNlIGFpbmRhIG7Do28gaG91dmVyIGxvZ2luLgppZiBbIC1uICIke1RTX0FVVEhLRVk6LX0iIF0gJiYgdGFpbHNjYWxlIC0tc29ja2V0PSIkU09DSyIgc3RhdHVzIC0tanNvbiAyPi9kZXYvbnVsbCB8IGdyZXAgLXEgJyJCYWNrZW5kU3RhdGUiOiAiTmVlZHNMb2dpbiInOyB0aGVuCiAgdGFpbHNjYWxlIC0tc29ja2V0PSIkU09DSyIgbG9naW4gLS1hdXRoLWtleT0iJFRTX0FVVEhLRVkiIC0taG9zdG5hbWU9IiR7VFNfSE9TVE5BTUU6LXFhc2F9IiAtLW9wZXJhdG9yPSIkT1BFUkFET1IiIC0tdGltZW91dD02MHMgfHwgdHJ1ZQpmaQoKIyAiU2FpciBkbyBUYWlsc2NhbGUiIChsb2dvdXQpIGNyaWEgdW0gcGVyZmlsIG5vdm8sIHF1ZSBwb2RlIHZpciBzZW0gbyBvcGVyYWRvci4gQ29uZmVyZSBhIGNhZGEgMTAgcwojIGUgcMO1ZSBvIG9wZXJhZG9yIGRlIHZvbHRhLCBwYXJhIG8gYXNzaXN0ZW50ZSBjb25zZWd1aXIgcGVkaXIgbyBwcsOzeGltbyBsb2dpbi4KIyBBIGNhZGEgNSBtaW4gKDMwIHZvbHRhcyksIGFjZXJ0YSB0YW1iw6ltIGFzIHBhc3RhcyBkZSBmb3RvcyBjcmlhZGFzIGRlcG9pcyAoZXguOiBwZWxvIGFwcCBBcnF1aXZvcyBkbyBDYXNhT1MpLgpWT0xUQVM9MAp3aGlsZSBraWxsIC0wICIkUElEIiAyPi9kZXYvbnVsbDsgZG8KICBzbGVlcCAxMAogIFZPTFRBUz0kKChWT0xUQVMgKyAxKSkKICBbICQoKFZPTFRBUyAlIDMwKSkgLWVxIDAgXSAmJiBhY2VydGFyX3Bhc3Rhc19kZV9mb3RvcwogIGlmICEgdGFpbHNjYWxlIC0tc29ja2V0PSIkU09DSyIgZGVidWcgcHJlZnMgMj4vZGV2L251bGwgfCBncmVwIC1xICJcIk9wZXJhdG9yVXNlclwiOiBcIiRPUEVSQURPUlwiIjsgdGhlbgogICAgdGFpbHNjYWxlIC0tc29ja2V0PSIkU09DSyIgc2V0IC0tb3BlcmF0b3I9IiRPUEVSQURPUiIgLS1ob3N0bmFtZT0iJHtUU19IT1NUTkFNRTotcWFzYX0iIHx8IHRydWUKICBmaQpkb25lCndhaXQgIiRQSUQiCg== | base64 -d > /tmp/entrada.sh && exec /bin/sh /tmp/entrada.sh"]
+
+x-casaos:
+  id: com.raynerweb.qasa
+  store_app_id: qasa
+  architectures:
+    - amd64
+    - arm64
+  main: qasa-server
+  author: RaynerWeb
+  developer: RaynerWeb
+  category: Gallery
+  icon: https://raynerweb.github.io/qasa-qpkg/casaos/Apps/Qasa/icon.svg
+  thumbnail: https://raynerweb.github.io/qasa-qpkg/casaos/Apps/Qasa/icon.svg
+  screenshot_link: []
+  title:
+    en_US: Qasa
+    pt_BR: Qasa
+  tagline:
+    en_US: Family photos from your server on every phone, at home and away
+    pt_BR: As fotos da família do seu servidor em todos os celulares, em casa e fora
+  description:
+    en_US: |
+      Qasa shows the family's photos and videos stored on this server in the Qasa app for iPhone and Android,
+      with phone backup. Uploads and the trash are on: to only read the photos, set QASA_FOTOS_ESCRITA to nao. Each person sees their own folder and the family's shared photos.
+      Away from home, phones connect through your own Tailscale account, with a QR code: no password goes over the internet.
+    pt_BR: |
+      O Qasa mostra as fotos e os vídeos da família guardados neste servidor no app Qasa para iPhone e Android,
+      com backup do celular. O envio e a lixeira vêm ligados: para só ler as fotos, mude QASA_FOTOS_ESCRITA para nao. Cada pessoa vê a pasta dela e as fotos da família.
+      Fora de casa, os celulares entram pela sua própria conta do Tailscale, com um QR code: nenhuma senha passa pela internet.
+  tips:
+    before_install:
+      en_US: |
+        Put the photos in /DATA/Gallery/Qasa, one folder per person (e.g. /DATA/Gallery/Qasa/Ana).
+        After installing, open the app: the assistant asks for the install code, which is in the Qasa app logs (app menu > Settings > Logs).
+      pt_BR: |
+        Coloque as fotos em /DATA/Gallery/Qasa, uma pasta por pessoa (ex.: /DATA/Gallery/Qasa/Ana).
+        Depois de instalar, abra o app: o assistente pede o código de instalação, que fica nos registros do app Qasa (menu do app > Configurações > Logs).
+  port_map: "8090"
+  scheme: http
+  index: /setup/
+  version: "0.22.0"
+  website: https://raynerweb.github.io/qasa-qpkg/
+  repo: https://github.com/raynerweb/qasa-qpkg
+  support: https://github.com/raynerweb/qasa-qpkg/issues
