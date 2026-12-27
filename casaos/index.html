@@ -51,8 +51,8 @@ h3 { font-size:1rem; margin:18px 0 4px; }
 
     <h2>Antes de instalar</h2>
     <ul>
-      <li>Ponha as fotos em <code>/DATA/Gallery/Qasa</code>, com uma pasta por pessoa (ex.: <code>/DATA/Gallery/Qasa/Ana</code>).
-        Pode usar o app <b>Arquivos</b> do CasaOS. Se a pasta não existir, o CasaOS cria vazia.</li>
+      <li>Não precisa criar pastas: o assistente do Qasa cria a pasta de cada pessoa em <code>/DATA/Gallery/Qasa</code>.
+        Já tem fotos? Depois de criar as pessoas, ponha as fotos na pasta de cada uma pelo app <b>Arquivos</b> do CasaOS.</li>
       <li>Os dados do Qasa (índice, miniaturas, contas) ficam em <code>/DATA/AppData/qasa</code>.</li>
     </ul>
 
@@ -64,10 +64,10 @@ h3 { font-size:1rem; margin:18px 0 4px; }
       <li>Cole o endereço da loja do Qasa no campo que aparece e clique em <b>Adicionar</b> (ou tecle Enter):
         <pre>https://github.com/raynerweb/qasa-casaos-store/archive/refs/heads/main.zip</pre></li>
       <li>Procure <b>Qasa</b> na loja (categoria Gallery) e clique em <b>Instalar</b>.</li>
-      <li>Abra o Qasa no painel do CasaOS. O assistente pede o <b>código de instalação</b> (vale 24 horas e uma vez só): no
-        painel, abra o menu do Qasa (três pontinhos) &gt; <b>Configurações</b> e clique no ícone <b>&gt;_</b> no alto da janela, aba <b>Registros</b> (<i>Logs</i>).</li>
-      <li>Digite o código e crie o administrador. Depois, o assistente ajuda a conferir as pastas, criar as contas da família e
-        gerar o QR code de cada telefone.</li>
+      <li>Abra o Qasa no painel do CasaOS e crie o administrador do Qasa (nome e senha; não precisa de código). Faça isso logo
+        depois de instalar: o primeiro que abrir o assistente na rede de casa vira o administrador.</li>
+      <li>Depois, o assistente ajuda a conferir tudo, criar as pessoas da família (o Qasa cria a pasta de cada uma) e gerar o
+        QR code de cada telefone.</li>
     </ol>
     <p class="muted">As versões novas aparecem na loja sozinhas, como as dos outros apps.</p>
 
@@ -94,8 +94,8 @@ h3 { font-size:1rem; margin:18px 0 4px; }
     <ul>
       <li>Cópia de segurança: guarde a pasta <code>/DATA/AppData/qasa</code>. As fotos são suas e continuam onde estão.</li>
       <li>Esqueceu a senha do administrador? No terminal do CasaOS (ou por ssh):
-        <code>sudo docker exec qasa-server /opt/qasa-server/bin/qasa-server admin reset</code>, abra o Qasa no painel (o assistente) e
-        depois veja o código novo nos Registros.</li>
+        <code>sudo docker exec qasa-server /opt/qasa-server/bin/qasa-server admin reset</code>, abra o Qasa no painel e crie o
+        administrador de novo. Fotos, pessoas e celulares continuam.</li>
       <li>Desinstalar: no painel, três pontos do Qasa &gt; <b>Desinstalar</b>. As fotos nunca são tocadas. O CasaOS pode apagar junto <code>/DATA/AppData/qasa</code> (contas, QR codes
         e o login do Tailscale): para manter, faça a cópia antes ou desmarque a opção de apagar os dados do app.</li>
     </ul>
@@ -118,8 +118,8 @@ h3 { font-size:1rem; margin:18px 0 4px; }
 
     <h2>Before installing</h2>
     <ul>
-      <li>Put the photos in <code>/DATA/Gallery/Qasa</code>, one folder per person (e.g. <code>/DATA/Gallery/Qasa/Ana</code>).
-        You can use the CasaOS <b>Files</b> app. If the folder does not exist, CasaOS creates it empty.</li>
+      <li>No need to create folders: the Qasa assistant creates each person's folder in <code>/DATA/Gallery/Qasa</code>.
+        Already have photos? After creating the people, put the photos in each one's folder with the CasaOS <b>Files</b> app.</li>
       <li>Qasa's data (index, thumbnails, accounts) lives in <code>/DATA/AppData/qasa</code>.</li>
     </ul>
 
@@ -131,10 +131,10 @@ h3 { font-size:1rem; margin:18px 0 4px; }
       <li>Paste the Qasa store address in the field that shows up and click <b>Add</b> (or press Enter):
         <pre>https://github.com/raynerweb/qasa-casaos-store/archive/refs/heads/main.zip</pre></li>
       <li>Search for <b>Qasa</b> (Gallery category) and click <b>Install</b>.</li>
-      <li>Open Qasa from the CasaOS dashboard. The assistant asks for the <b>install code</b> (valid for 24 hours, once): on the
-        dashboard, open Qasa's menu (three dots) &gt; <b>Settings</b> and click the <b>&gt;_</b> icon at the top of the window, <b>Logs</b> tab.</li>
-      <li>Type the code and create the administrator. Then the assistant helps you check the folders, create the family accounts
-        and make each phone's QR code.</li>
+      <li>Open Qasa from the CasaOS dashboard and create the Qasa administrator (name and password; no code needed). Do it right
+        after installing: the first person to open the assistant on the home network becomes the administrator.</li>
+      <li>Then the assistant helps you check everything, create the family's people (Qasa creates each one's folder) and make
+        each phone's QR code.</li>
     </ol>
     <p class="muted">New versions show up in the store by themselves, like other apps.</p>
 
@@ -161,8 +161,8 @@ h3 { font-size:1rem; margin:18px 0 4px; }
     <ul>
       <li>Backup: keep the <code>/DATA/AppData/qasa</code> folder. The photos are yours and stay where they are.</li>
       <li>Forgot the administrator password? In the CasaOS terminal (or over ssh):
-        <code>sudo docker exec qasa-server /opt/qasa-server/bin/qasa-server admin reset</code>, open Qasa from the dashboard (the
-        assistant) and then see the new code in the Logs.</li>
+        <code>sudo docker exec qasa-server /opt/qasa-server/bin/qasa-server admin reset</code>, open Qasa from the dashboard and create
+        the administrator again. Photos, people and phones stay.</li>
       <li>Uninstall: on the dashboard, Qasa's three dots &gt; <b>Uninstall</b>. The photos are never touched. CasaOS may also delete <code>/DATA/AppData/qasa</code> (accounts, QR codes
         and the Tailscale sign-in): to keep it, back it up first or untick the option to delete the app data.</li>
     </ul>

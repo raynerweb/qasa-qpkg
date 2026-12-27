@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="referrer" content="no-referrer">
+<title>Qasa · Instalar no Mac</title>
+<meta name="description" content="Qasa: veja no telefone as fotos e vídeos da família guardados no seu Mac. Como instalar o Qasa Servidor.">
+<!--
+  Guia do Qasa no Mac, em português e inglês.
+  Fonte: qasa-server/qpkg/pagina-mac/ (copiar para qasa-qpkg/mac/index.html ao publicar a versão).
+  O botão baixa o Qasa.pkg do Release mais novo do qasa-qpkg (nome fixo do arquivo, todo Release leva um).
+  Mesmo visual dos guias do Docker e do CasaOS. Página estática: não carrega nada de fora.
+-->
+<style>
+:root { --bg:#f4f6f5; --card:#fff; --text:#1c2523; --muted:#5d6b67; --line:#dfe5e3; --brand:#1f7a6e; --note:#fff7dc; --note-line:#ecd98f;
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif; line-height:1.55; color:var(--text); background:var(--bg); }
+@media (prefers-color-scheme: dark) { :root { --bg:#111716; --card:#1a2220; --text:#e6ecea; --muted:#9aa8a4; --line:#2b3633; --brand:#3fae9e; --note:#2a2616; --note-line:#5a4f22; } }
+* { box-sizing:border-box; } body { margin:0; background:var(--bg); }
+main { max-width:760px; margin:0 auto; padding:24px 16px 48px; }
+.card { background:var(--card); border:1px solid var(--line); border-radius:16px; padding:22px 20px; margin-bottom:18px; }
+.brand { display:flex; align-items:center; gap:12px; margin-bottom:4px; }
+.brand svg { width:52px; height:52px; flex:none; } .brand strong { font-size:1.6rem; }
+.tagline { color:var(--muted); margin:2px 0 12px; }
+.aviso { background:var(--note); border:1px solid var(--note-line); border-radius:12px; padding:12px 14px; margin:14px 0; }
+h1 { font-size:1.35rem; margin:4px 0 6px; } h2 { font-size:1.08rem; margin:24px 0 6px; }
+p, li { margin:6px 0; } ul, ol { padding-left:22px; } .muted { color:var(--muted); font-size:.93rem; }
+nav a { color:var(--brand); margin-right:14px; } a { color:var(--brand); }
+code { background:var(--bg); border:1px solid var(--line); border-radius:6px; padding:1px 5px; font-size:.9em; overflow-wrap:anywhere; }
+pre { background:var(--bg); border:1px solid var(--line); border-radius:10px; padding:10px 12px; overflow-x:auto; font-size:.88em; }
+.botao { display:inline-block; background:var(--brand); color:#fff; text-decoration:none; padding:9px 16px; border-radius:10px; font-weight:600; margin:6px 0; }
+h3 { font-size:1rem; margin:18px 0 4px; }
+</style>
+<body>
+<main>
+  <div class="brand">
+    <svg viewBox="0 0 256 256" aria-hidden="true"><rect x="8" y="8" width="240" height="240" rx="52" fill="#1F7A6E"/><path d="M128 44 L216 116 L196 116 L196 206 L60 206 L60 116 L40 116 Z" fill="#fff"/><rect x="80" y="122" width="96" height="66" rx="8" fill="#1F7A6E"/><circle cx="152" cy="140" r="10" fill="#F4C542"/><path d="M84 184 L112 148 L132 170 L144 158 L172 184 Z" fill="#fff"/></svg>
+    <strong>Qasa</strong>
+  </div>
+  <nav><a href="#pt">Português</a><a href="#en">English</a><a href="../">Qasa no NAS QNAP</a><a href="../docker/">Docker</a><a href="../casaos/">CasaOS</a><a href="../privacidade/">Privacidade / Privacy</a></nav>
+
+  <section class="card" id="pt" lang="pt-BR">
+    <h1>Qasa no Mac</h1>
+    <p class="tagline">As fotos e vídeos da família, guardados no seu Mac, no telefone. Em casa ou fora, sem nuvem. Grátis.</p>
+
+    <div class="aviso">
+      <b>Servidor gratuito (freeware), projeto pessoal de raynerweb.</b> Só para Mac com chip Apple (M1 ou mais novo), macOS 13
+      ou mais novo. Instalador assinado e conferido pela Apple. Valem os mesmos <a href="../docker/#termos">termos de uso</a> do Qasa em Docker.
+    </div>
+
+    <a class="botao" href="https://github.com/raynerweb/qasa-qpkg/releases/latest/download/Qasa.pkg">Baixar o Qasa para Mac (.pkg)</a>
+
+    <h2>Instalar</h2>
+    <ol>
+      <li>Abra o <code>Qasa.pkg</code> baixado e siga o instalador. Ele pede a senha do Mac uma vez.</li>
+      <li>No fim, o app <b>Qasa Servidor</b> abre o assistente no navegador. Crie o administrador do Qasa (nome e senha).</li>
+      <li>O assistente ajuda a criar as pessoas da família (uma pasta para cada uma) e a gerar o QR code de cada telefone.</li>
+    </ol>
+    <p class="muted">Para abrir o assistente de novo, abra o app <b>Qasa Servidor</b> (em Aplicativos).</p>
+
+    <h2>Onde ficam as coisas</h2>
+    <ul>
+      <li>Fotos: <code>~/Pictures/Qasa</code>, uma pasta por pessoa. Dá para trocar por um disco externo (SSD) no assistente.</li>
+      <li>Dados do Qasa (índice, miniaturas, contas): <code>~/Library/Application Support/Qasa</code>.</li>
+      <li>O envio de fotos pelo app vem ligado. O que for excluído pelo app vai para a lixeira, nunca é apagado de vez.</li>
+      <li>O Qasa liga sozinho quando você entra no Mac, só na conta de quem instalou. Enquanto ele roda, o Mac não dorme sozinho
+        (a tela apaga normalmente). Um MacBook com a tampa fechada dorme.</li>
+      <li>Num MacBook levado para fora de casa, a porta 8090 fica visível na rede em que ele estiver (ex.: Wi-Fi de um café).
+        O assistente pede a senha do administrador, com limite de tentativas.</li>
+    </ul>
+
+    <h2>Trazer do iCloud</h2>
+    <p>No painel do assistente, o cartão <b>Trazer do iCloud</b> copia a Fototeca do iCloud desta conta do Mac para a pasta de
+      uma pessoa, com os álbuns e as informações de cada foto. Só depois de conferir a cópia o Qasa mostra <b>Limpar o iCloud</b>,
+      que manda as fotos para <b>Apagados recentemente</b> (o macOS pede confirmação e elas ficam lá 30 dias). Atenção: limpar o
+      iCloud apaga também no iPhone e nos outros aparelhos ligados a ele. Quem usa a Fototeca Compartilhada do iCloud apaga as
+      fotos de lá para todos que participam dela. Título, legenda, palavras-chave e pessoas do app Fotos não saem pelo macOS e se
+      perdem na limpeza (datas, locais, favoritas e álbuns ficam no Qasa).</p>
+
+    <h2>Fora de casa</h2>
+    <p>O Tailscale já vem junto. Na etapa <b>Celulares</b> do assistente, o quadro <b>Acesso fora de casa</b> mostra um QR e um
+      link para entrar (ou criar a conta gratuita) no <a href="https://tailscale.com/">Tailscale</a>. Pela internet só se entra
+      com o QR code de conexão, nunca com senha. Nunca abra a porta 8090 no roteador.</p>
+
+    <h2>Senha e desinstalar</h2>
+    <ul>
+      <li>Esqueceu a senha do administrador? No Terminal, na conta em que o Qasa foi instalado:
+        <pre>"/Applications/Qasa Servidor.app/Contents/Resources/zerar-admin.sh"</pre>
+        Fotos, pessoas e celulares continuam.</li>
+      <li>Desinstalar:
+        <pre>"/Applications/Qasa Servidor.app/Contents/Resources/desinstalar.sh"</pre>
+        As fotos e os dados ficam no Mac.</li>
+    </ul>
+
+    <h2>Segurança e dúvidas</h2>
+    <p>Problema de segurança: escreva para <a href="mailto:raynerweb.apps@gmail.com">raynerweb.apps@gmail.com</a> e não abra
+      uma questão pública. Dúvidas e problemas: <a href="https://github.com/raynerweb/qasa-qpkg/issues">github.com/raynerweb/qasa-qpkg/issues</a>.</p>
+  </section>
+
+  <!-- ===================== ENGLISH ===================== -->
+  <section class="card" id="en" lang="en">
+    <h1>Qasa on the Mac</h1>
+    <p class="tagline">Your family's photos and videos, kept on your Mac, on your phone. At home or away, no cloud. Free.</p>
+
+    <div class="aviso">
+      <b>Free server (freeware), a personal project by raynerweb.</b> Only for Macs with Apple silicon (M1 or newer), macOS 13
+      or newer. Signed installer, checked by Apple. The same <a href="../docker/#terms">terms of use</a> as Qasa on Docker apply.
+    </div>
+
+    <a class="botao" href="https://github.com/raynerweb/qasa-qpkg/releases/latest/download/Qasa.pkg">Download Qasa for Mac (.pkg)</a>
+
+    <h2>Install</h2>
+    <ol>
+      <li>Open the downloaded <code>Qasa.pkg</code> and follow the installer. It asks for the Mac password once.</li>
+      <li>At the end, the <b>Qasa Servidor</b> app opens the assistant in the browser. Create the Qasa administrator (name and password).</li>
+      <li>The assistant helps you create the family's people (one folder each) and make each phone's QR code.</li>
+    </ol>
+    <p class="muted">To open the assistant again, open the <b>Qasa Servidor</b> app (in Applications).</p>
+
+    <h2>Where things live</h2>
+    <ul>
+      <li>Photos: <code>~/Pictures/Qasa</code>, one folder per person. You can switch to an external drive (SSD) in the assistant.</li>
+      <li>Qasa's data (index, thumbnails, accounts): <code>~/Library/Application Support/Qasa</code>.</li>
+      <li>Upload from the app is on. Whatever is removed from the app goes to the trash, never deleted for good.</li>
+      <li>Qasa starts by itself when you log in to the Mac, only in the account that installed it. While it runs, the Mac does not
+        sleep by itself (the screen turns off as usual). A MacBook with the lid closed sleeps.</li>
+      <li>On a MacBook taken away from home, port 8090 is visible on whatever network it is on (e.g. a café's Wi-Fi).
+        The assistant asks for the administrator password, with a limit on attempts.</li>
+    </ul>
+
+    <h2>Bring from iCloud</h2>
+    <p>On the assistant's dashboard, the <b>Bring from iCloud</b> card copies this Mac account's iCloud Photos library into a
+      person's folder, with albums and each photo's details. Only after checking the copy does Qasa show <b>Clean up iCloud</b>,
+      which moves the photos to <b>Recently Deleted</b> (macOS asks to confirm and they stay there for 30 days). Note: cleaning up
+      iCloud also deletes them on the iPhone and the other devices signed in to it. If you use the iCloud Shared Library, the
+      photos there are deleted for everyone in it. Titles, captions, keywords and people from the Photos app can't be exported by
+      macOS and are lost in the clean-up (dates, places, favorites and albums stay in Qasa).</p>
+
+    <h2>Away from home</h2>
+    <p>Tailscale comes included. In the assistant's <b>Phones</b> step, the <b>Access away from home</b> box shows a QR and a link
+      to sign in (or create the free account) at <a href="https://tailscale.com/">Tailscale</a>. Over the internet, only the
+      connection QR code gets in, never a password. Never open port 8090 on the router.</p>
+
+    <h2>Password and uninstall</h2>
+    <ul>
+      <li>Forgot the administrator password? In Terminal, in the account where Qasa was installed:
+        <pre>"/Applications/Qasa Servidor.app/Contents/Resources/zerar-admin.sh"</pre>
+        Photos, people and phones stay.</li>
+      <li>Uninstall:
+        <pre>"/Applications/Qasa Servidor.app/Contents/Resources/desinstalar.sh"</pre>
+        Photos and data stay on the Mac.</li>
+    </ul>
+
+    <h2>Security and questions</h2>
+    <p>Security issue: write to <a href="mailto:raynerweb.apps@gmail.com">raynerweb.apps@gmail.com</a> and do not open a
+      public issue. Questions and problems: <a href="https://github.com/raynerweb/qasa-qpkg/issues">github.com/raynerweb/qasa-qpkg/issues</a>.</p>
+  </section>
+</main>
+</body>
+</html>

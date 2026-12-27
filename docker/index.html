@@ -73,8 +73,7 @@ h3 { font-size:1rem; margin:18px 0 4px; }
       <li>Crie uma pasta para o Qasa (ex.: <code>qasa</code>) e baixe nela os arquivos de configuração:
         <pre>mkdir qasa &amp;&amp; cd qasa
 curl -fLO https://raynerweb.github.io/qasa-qpkg/docker/compose.yaml
-curl -fLO https://raynerweb.github.io/qasa-qpkg/docker/tailscale-serve.json
-curl -fLO https://raynerweb.github.io/qasa-qpkg/docker/tailscale-serve-funnel.json
+curl -fLO https://raynerweb.github.io/qasa-qpkg/docker/tailscale-entrada.sh
 curl -fL -o .env https://raynerweb.github.io/qasa-qpkg/docker/env.exemplo</pre>
         <span class="muted">No Windows, use o PowerShell (o <code>curl</code> já vem no Windows 10 e 11) ou baixe pelo navegador.</span></li>
       <li>Abra o arquivo <code>.env</code> num editor de texto e ajuste:
@@ -107,18 +106,14 @@ curl -fL -o .env https://raynerweb.github.io/qasa-qpkg/docker/env.exemplo</pre>
     <p>Pela internet só se entra com o QR code de conexão, nunca com senha, e o assistente só abre em casa.</p>
     <h3>Com o Tailscale (recomendado)</h3>
     <ol>
-      <li>Crie uma conta gratuita no <a href="https://tailscale.com/">Tailscale</a>. No painel, em <b>DNS</b>, ligue
-        <b>MagicDNS</b> e <b>HTTPS Certificates</b>.</li>
-      <li>Em <b>Settings &gt; Keys</b>, gere uma <b>auth key</b> (sem "Reusable"), ponha no <code>.env</code> em
-        <code>TS_AUTHKEY=</code> e rode: <pre>docker compose --profile tailscale up -d</pre>
-        A chave só é usada nesse primeiro login: depois pode apagar a linha.</li>
-      <li>O endereço fica <code>https://qasa.&lt;seu-tailnet&gt;.ts.net</code> (aparece no painel do Tailscale, em Machines).
-        Ponha-o no <code>.env</code> em <code>QASA_ENDERECO_FORA=</code> e rode o mesmo comando de novo. Os QR codes novos
-        já levam esse endereço.</li>
-      <li>Os telefones precisam do app do Tailscale, entrando na mesma conta. Para qualquer telefone, sem o app do
-        Tailscale, ligue o <b>Funnel</b>: libere-o no painel (<b>Access controls</b>, atributo <code>funnel</code>) e ponha
-        <code>QASA_TS_SERVE=tailscale-serve-funnel.json</code> no <code>.env</code>. Assim o endereço fica aberto na
-        internet, mas só responde a quem tem o QR code.</li>
+      <li>Ligue o Tailscale do compose: <pre>docker compose --profile tailscale up -d</pre></li>
+      <li>Abra o assistente, etapa <b>Celulares</b>. O quadro <b>Acesso fora de casa</b> mostra um QR e um link para entrar
+        (ou criar a conta gratuita) no <a href="https://tailscale.com/">Tailscale</a>. A tela atualiza sozinha.</li>
+      <li>Na primeira vez, o assistente mostra o link para liberar o <b>Funnel</b> e o <b>HTTPS</b> na sua conta. Depois disso
+        o endereço <code>https://qasa.&lt;seu-tailnet&gt;.ts.net</code> já vai nos QR codes, sem mexer no <code>.env</code>.</li>
+      <li>Com o Funnel, qualquer telefone vê as fotos pela internet, sem o app do Tailscale. O endereço fica aberto na internet,
+        mas só responde a quem tem o QR code. Prefere só aparelhos do seu Tailscale? Ponha <code>QASA_TS_FUNNEL=nao</code>
+        no <code>.env</code>.</li>
     </ol>
     <h3>Com um proxy seu</h3>
     <p>Já tem um domínio e um proxy com HTTPS (Caddy, nginx, Traefik) neste computador? Aponte-o para
@@ -127,7 +122,9 @@ curl -fL -o .env https://raynerweb.github.io/qasa-qpkg/docker/env.exemplo</pre>
 
     <h2>Atualizar, copiar e desinstalar</h2>
     <ul>
-      <li>Atualizar: <code>docker compose pull &amp;&amp; docker compose up -d</code> (com <code>--profile tailscale</code>, se usar).</li>
+      <li>Atualizar: baixe de novo o <code>compose.yaml</code> e o <code>tailscale-entrada.sh</code> (os dois comandos <code>curl</code>
+        do passo 1, sem o <code>.env</code>) e rode <code>docker compose pull &amp;&amp; docker compose up -d</code> (com
+        <code>--profile tailscale</code>, se usar).</li>
       <li>Cópia de segurança: guarde a pasta de dados (<code>QASA_DADOS</code>). As fotos são suas e continuam onde estão.</li>
       <li>Desinstalar: <code>docker compose down</code> e apague a pasta do Qasa e a pasta de dados. As fotos nunca são tocadas.</li>
     </ul>
@@ -183,8 +180,7 @@ curl -fL -o .env https://raynerweb.github.io/qasa-qpkg/docker/env.exemplo</pre>
       <li>Create a folder for Qasa (e.g. <code>qasa</code>) and download the configuration files into it:
         <pre>mkdir qasa &amp;&amp; cd qasa
 curl -fLO https://raynerweb.github.io/qasa-qpkg/docker/compose.yaml
-curl -fLO https://raynerweb.github.io/qasa-qpkg/docker/tailscale-serve.json
-curl -fLO https://raynerweb.github.io/qasa-qpkg/docker/tailscale-serve-funnel.json
+curl -fLO https://raynerweb.github.io/qasa-qpkg/docker/tailscale-entrada.sh
 curl -fL -o .env https://raynerweb.github.io/qasa-qpkg/docker/env.exemplo</pre>
         <span class="muted">On Windows, use PowerShell (<code>curl</code> ships with Windows 10 and 11) or download with the browser.</span></li>
       <li>Open <code>.env</code> in a text editor and set:
@@ -216,17 +212,14 @@ curl -fL -o .env https://raynerweb.github.io/qasa-qpkg/docker/env.exemplo</pre>
     <p>From the internet you can only connect with the QR code, never with a password, and the assistant only opens at home.</p>
     <h3>With Tailscale (recommended)</h3>
     <ol>
-      <li>Create a free <a href="https://tailscale.com/">Tailscale</a> account. In the admin console, under <b>DNS</b>, turn on
-        <b>MagicDNS</b> and <b>HTTPS Certificates</b>.</li>
-      <li>Under <b>Settings &gt; Keys</b>, generate an <b>auth key</b> (not "Reusable"), put it in <code>.env</code> as
-        <code>TS_AUTHKEY=</code> and run: <pre>docker compose --profile tailscale up -d</pre>
-        The key is only used for this first login: you can delete the line afterwards.</li>
-      <li>The address is <code>https://qasa.&lt;your-tailnet&gt;.ts.net</code> (shown in the Tailscale console, under Machines).
-        Put it in <code>.env</code> as <code>QASA_ENDERECO_FORA=</code> and run the same command again. New QR codes carry it.</li>
-      <li>Phones need the Tailscale app, signed in to the same account. For any phone, without the Tailscale app, turn on
-        <b>Funnel</b>: allow it in the console (<b>Access controls</b>, <code>funnel</code> attribute) and set
-        <code>QASA_TS_SERVE=tailscale-serve-funnel.json</code> in <code>.env</code>. The address is then open on the internet,
-        but only answers those who have the QR code.</li>
+      <li>Turn on the compose file's Tailscale: <pre>docker compose --profile tailscale up -d</pre></li>
+      <li>Open the assistant, <b>Phones</b> step. The <b>Access away from home</b> box shows a QR code and a link to sign in to
+        (or create a free account on) <a href="https://tailscale.com/">Tailscale</a>. The screen updates by itself.</li>
+      <li>The first time, the assistant shows the link to allow <b>Funnel</b> and <b>HTTPS</b> in your account. After that the
+        address <code>https://qasa.&lt;your-tailnet&gt;.ts.net</code> already goes in the QR codes, with no change to <code>.env</code>.</li>
+      <li>With Funnel, any phone sees the photos over the internet, without the Tailscale app. The address is open on the
+        internet, but only answers those who have the QR code. Prefer only devices on your Tailscale? Set
+        <code>QASA_TS_FUNNEL=nao</code> in <code>.env</code>.</li>
     </ol>
     <h3>With your own proxy</h3>
     <p>Already have a domain and an HTTPS proxy (Caddy, nginx, Traefik) on this computer? Point it to
@@ -235,7 +228,9 @@ curl -fL -o .env https://raynerweb.github.io/qasa-qpkg/docker/env.exemplo</pre>
 
     <h2>Update, back up and uninstall</h2>
     <ul>
-      <li>Update: <code>docker compose pull &amp;&amp; docker compose up -d</code> (add <code>--profile tailscale</code> if you use it).</li>
+      <li>Update: download <code>compose.yaml</code> and <code>tailscale-entrada.sh</code> again (the two <code>curl</code> commands
+        from step 1, without <code>.env</code>) and run <code>docker compose pull &amp;&amp; docker compose up -d</code> (add
+        <code>--profile tailscale</code> if you use it).</li>
       <li>Backup: keep a copy of the data folder (<code>QASA_DADOS</code>). The photos are yours and stay where they are.</li>
       <li>Uninstall: <code>docker compose down</code> and delete the Qasa folder and the data folder. Photos are never touched.</li>
     </ul>
